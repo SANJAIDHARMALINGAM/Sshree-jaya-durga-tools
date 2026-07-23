@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Admin Login</title>
+  <script>
+    (function loadLoginStyles() {
+      const stylesheet = document.createElement("link");
+      stylesheet.rel = "stylesheet";
+      stylesheet.href = `style.css?dev=${Date.now()}`;
+      document.head.appendChild(stylesheet);
+    })();
+  </script>
+  <style>
+    body {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      background:#0f2027;
+      background:linear-gradient(to right,#203a43,#2c5364);
+      font-family:"Poppins", Arial, sans-serif;
+    }
+    .login-box{
+      background:#111;
+      padding:40px;
+      border-radius:15px;
+      box-shadow:0 0 20px rgba(255,153,0,0.6);
+      text-align:center;
+      width:300px;
+    }
+    input{
+      width:100%;
+      padding:10px;
+      margin:10px 0;
+      border:none;
+      border-radius:8px;
+    }
+    button{
+      width:100%;
+      padding:10px;
+      border:none;
+      background:#ff9900;
+      color:white;
+      font-weight:bold;
+      border-radius:8px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+    button:hover{
+      box-shadow:0 0 15px #ff9900;
+    }
+    .login-warning{
+      display:none;
+      margin:8px 0 4px;
+      padding:10px 12px;
+      border-radius:10px;
+      background:rgba(255,87,87,0.12);
+      border:1px solid rgba(255,87,87,0.28);
+      color:#ff9b9b;
+      font-size:14px;
+      text-align:left;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-box">
+  <h2 style="color:#ff9900;">Admin Login</h2>
+
+  <input type="email" id="adminEmail" placeholder="Email">
+  <input type="password" id="adminPassword" placeholder="Password">
+  <div id="loginWarning" class="login-warning"></div>
+
+  <button onclick="adminLogin()">Login</button>
+</div>
+
+<script>
+const API_URL = "http://localhost:5000";
+
+function showLoginWarning(message) {
+  const warning = document.getElementById("loginWarning");
+  if (!warning) return;
+
+  warning.textContent = message;
+  warning.style.display = "block";
+}
+
+function clearLoginWarning() {
+  const warning = document.getElementById("loginWarning");
+  if (!warning) return;
+
+  warning.textContent = "";
+  warning.style.display = "none";
+}
+
+async function adminLogin() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+
+  clearLoginWarning();
+
+  if (!email || !password) {
+    showLoginWarning("Enter both email and password.");
+    return;
+  }
+
+  const res = await fetch(`${API_URL}/login`, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await res.json();
+
+  if(data.token){
+    sessionStorage.setItem("adminToken", data.token);
+    window.location.href = "admin.html";
+  }else{
+    showLoginWarning(data.error || "Wrong email or password.");
+  }
+}
+
+document.getElementById("adminEmail")?.addEventListener("input", clearLoginWarning);
+document.getElementById("adminPassword")?.addEventListener("input", clearLoginWarning);
+document.getElementById("adminPassword")?.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    adminLogin();
+  }
+});
+</script>
+
+</body>
+</html>

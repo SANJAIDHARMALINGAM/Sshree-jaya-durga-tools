@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | SHREE JAYA DURGA TOOLS</title>
+  <meta name="description" content="Detailed CNC product information including material, dimensions, price, image, and description.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">SJ</span><span><strong>SHREE JAYA DURGA TOOLS</strong><small>CNC Precision Components</small></span></a>
+    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">Menu</button>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="products.html" aria-current="page">Products</a><a href="gallery.html">Gallery</a><a class="nav-cta" href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main data-product-detail>
+    <section class="page-hero">
+      <p class="eyebrow">Product details</p>
+      <h1 data-name>Precision Shaft Component</h1>
+      <p data-description>Used in automotive applications.</p>
+    </section>
+
+    <section class="section">
+      <div class="details-grid">
+        <div class="detail-panel">
+          <img data-image src="assets/cnc-components.png" alt="Precision shaft component">
+        </div>
+        <div class="detail-panel">
+          <h2>Component information</h2>
+          <table class="spec-table">
+            <tbody>
+              <tr><th>Material</th><td data-material>Stainless Steel</td></tr>
+              <tr><th>Dimensions</th><td data-dimensions>Length 50 mm, Diameter 10 mm</td></tr>
+              <tr><th>Cost</th><td data-price>Rs. 500</td></tr>
+              <tr><th>Description</th><td data-description>Used in automotive applications.</td></tr>
+            </tbody>
+          </table>
+          <div class="button-row"><a class="button button-primary" href="contact.html">Request Quote</a><a class="button button-secondary" href="products.html">Back to Products</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>SHREE JAYA DURGA TOOLS</strong><p>CNC precision auto components and broach tool re-sharpening services.</p></div>
+    <nav aria-label="Footer navigation"><a href="about.html">About</a><a href="services.html">Services</a><a href="contact.html">Contact</a></nav>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>

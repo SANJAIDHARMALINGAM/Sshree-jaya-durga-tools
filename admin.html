@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>DocMaker Admin</title>
+  <script>
+    (function loadAdminStyles() {
+      const assetStamp = Date.now();
+      window.__docmakerAdminAssetStamp = assetStamp;
+      const stylesheet = document.createElement("link");
+      stylesheet.rel = "stylesheet";
+      stylesheet.href = `admin.css?dev=${assetStamp}`;
+      document.head.appendChild(stylesheet);
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <!-- ================= SIDEBAR ================= -->
+  <div class="sidebar">
+    <h2 class="logo">DocMaker</h2>
+    <ul>
+      <li class="active-nav" data-section="dashboard" onclick="showSection('dashboard')">Dashboard</li>
+      <li data-section="banner" onclick="showSection('banner')">Store Banner</li>
+      <li data-section="addCategory" onclick="showSection('addCategory')">Add Category</li>
+      <li data-section="adminCategories" onclick="showSection('adminCategories')">All Categories</li>
+      <li data-section="addProduct" onclick="showSection('addProduct')">Add Product</li>
+      <li data-section="products" onclick="showSection('products')">All Products</li>
+      <li class="logout-item" onclick="logout()">Logout</li>
+    </ul>
+  </div>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main">
+
+    <!-- ========= DASHBOARD ========= -->
+    <div id="dashboard" class="section">
+      <div class="dashboard-hero">
+        <div class="dashboard-hero-accent"></div>
+        <div class="dashboard-hero-copy">
+          <span class="dashboard-hero-kicker">Admin Overview</span>
+          <h1>Dashboard</h1>
+        </div>
+
+        <div class="dashboard-hero-side">
+          <div class="dashboard-status">
+            <span class="status-dot"></span>
+            Admin Panel Active
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-shell">
+        <div class="stats">
+          <div class="stat-card">
+            <span class="stat-kicker">Catalog</span>
+            <h3 id="totalProducts">0</h3>
+            <p>Total Products</p>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-kicker">Storefront</span>
+            <h3 id="totalCategories">0</h3>
+            <p>Total Categories</p>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-kicker">Featured</span>
+            <h3 id="featuredSlots">0/6</h3>
+            <p>Featured Slots Used</p>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h2>Catalog Overview</h2>
+              <p>Compare product count and category coverage visually.</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="statsChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========= STORE BANNER ========= -->
+    <div id="banner" class="section hidden">
+      <div class="section-head">
+        <div>
+          <h1>Store Banner</h1>
+          <p>Update the homepage hero with text only, an image or GIF, or a looping video.</p>
+        </div>
+      </div>
+
+      <div class="editor-shell">
+        <div class="editor-card">
+          <div class="panel-label">Banner Settings</div>
+
+          <div class="form-grid banner-grid">
+            <label class="form-field form-field-full">
+              <span>Banner Title</span>
+              <input type="text" id="bannerTitle" placeholder="Ex: Welcome to DocMaker Store" oninput="previewBannerMedia()">
+            </label>
+
+            <label class="form-field form-field-full">
+              <span>Banner Subtitle</span>
+              <input type="text" id="bannerSubtitle" placeholder="Ex: Best Deals. Best Prices." oninput="previewBannerMedia()">
+            </label>
+
+            <label class="form-field form-field-compact">
+              <span>Media Type</span>
+              <select id="bannerMediaType" onchange="previewBannerMedia()">
+                <option value="none">Text Only</option>
+                <option value="image">Image or GIF</option>
+                <option value="video">Video</option>
+              </select>
+            </label>
+
+            <label class="form-field form-field-wide">
+              <span>Media URL</span>
+              <input type="text" id="bannerMediaUrl" placeholder="Paste an image, GIF, or video URL" oninput="previewBannerMedia()">
+            </label>
+
+            <label class="form-field form-field-full">
+              <span>Upload Media</span>
+              <input type="file" id="bannerMediaFile" accept="image/*,video/*" onchange="previewBannerMedia()">
+            </label>
+          </div>
+
+          <div class="helper-panel">
+            <h3>Banner tips</h3>
+            <p>Use `Image or GIF` for JPG, PNG, WEBP, or GIF links. Use `Video` for MP4 or WebM. Uploading a new file overrides the URL for this save.</p>
+          </div>
+
+          <div class="action-row">
+            <button onclick="saveBanner()">Save Banner</button>
+          </div>
+        </div>
+
+        <div class="editor-card editor-preview-card">
+          <div class="panel-label">Banner Preview</div>
+
+          <div class="banner-preview-panel" id="bannerPreviewPanel">
+            <div class="banner-preview-media" id="bannerPreviewMedia"></div>
+            <div class="banner-preview-overlay"></div>
+            <div class="banner-preview-copy">
+              <h2 id="bannerPreviewTitle">Welcome to DocMaker Store</h2>
+              <p id="bannerPreviewSubtitle">Best Deals. Best Prices.</p>
+            </div>
+          </div>
+
+          <div class="preview-notes">
+            <span class="note-chip">Image, GIF, or video</span>
+            <span class="note-chip">Live preview</span>
+            <span class="note-chip">Saved for the storefront hero</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========= ADD CATEGORY ========= -->
+    <div id="addCategory" class="section hidden">
+      <div class="section-head">
+        <div>
+          <h1>Add Category</h1>
+          <p>Create clean storefront sections with a clear name and a polished category image.</p>
+        </div>
+      </div>
+
+      <div class="section-stack">
+        <div class="editor-shell category-editor-shell">
+          <div class="editor-card category-form-card">
+            <div class="panel-label">Category Details</div>
+
+            <div class="form-grid category-grid">
+              <label class="form-field form-field-full">
+                <span>Category Name</span>
+                <input type="text" id="categoryName" placeholder="Ex: Electronics">
+              </label>
+            </div>
+
+            <div class="helper-panel">
+              <h3>Tips for a strong category</h3>
+              <p>Use short names customers instantly recognize, and pair them with a square image that looks clean in the storefront grid.</p>
+            </div>
+
+            <div class="action-row">
+              <button id="cancelCategoryEdit" class="secondary-btn" onclick="cancelCategoryEdit()" hidden>Cancel</button>
+              <button id="categorySubmitButton" onclick="addCategory()">Add Category</button>
+            </div>
+          </div>
+
+          <div class="editor-card editor-preview-card category-preview-card">
+            <div class="panel-label">Category Image</div>
+
+            <div class="upload-box" id="uploadBox">
+              <div class="upload-content">
+                <p>Drag & Drop Category Image</p>
+                <span>PNG, JPG or WEBP</span>
+                <strong>Click to Upload</strong>
+              </div>
+
+              <input type="file" id="imageInput" accept="image/*" hidden>
+              <img id="previewImage" alt="Category preview">
+            </div>
+
+            <div class="preview-notes">
+              <span class="note-chip">Square images work best</span>
+              <span class="note-chip">Instant preview</span>
+              <span class="note-chip">Resets after save</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-card inline-list-card">
+          <div class="inline-list-head">
+            <div>
+              <h2>Current Categories</h2>
+              <p>New categories appear here immediately after you add them.</p>
+            </div>
+          </div>
+          <div id="addCategoryList" class="product-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========= ADD PRODUCT ========= -->
+    <div id="addProduct" class="section hidden">
+      <div class="section-head">
+        <div>
+          <h1>Add Product</h1>
+          <p>Create a clean product entry with pricing, link details, and a live image preview.</p>
+        </div>
+      </div>
+
+      <div class="editor-shell">
+        <div class="editor-card">
+          <div class="panel-label">Product Details</div>
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span>Product Name</span>
+              <input type="text" id="productName" placeholder="Ex: iPhone 16 Pro">
+            </label>
+
+            <label class="form-field">
+              <span>Category</span>
+              <div class="custom-select" id="productCategorySelect">
+                <select id="productCategory" hidden>
+                  <option value="">Select Category</option>
+                </select>
+                <button type="button" class="custom-select-trigger" id="productCategoryTrigger" onclick="toggleProductCategoryDropdown(event)">
+                  <span id="productCategoryTriggerLabel">Select Category</span>
+                  <span class="custom-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="custom-select-menu hidden" id="productCategoryMenu"></div>
+              </div>
+            </label>
+
+            <label class="form-field form-field-full">
+              <span>Image URL</span>
+              <input type="text" id="productImage" placeholder="Paste a direct image URL" oninput="previewProductImage()">
+            </label>
+
+            <label class="form-field form-field-full">
+              <span>Choose Image</span>
+              <div class="product-upload-shell">
+                <input type="file" id="productImageFile" accept="image/*" onchange="handleProductImageFileChange()" hidden>
+                <label for="productImageFile" class="product-upload-trigger">Choose Image</label>
+                <div class="product-upload-meta">
+                  <strong>Upload from your device</strong>
+                  <span id="productImageFileName">No file chosen yet</span>
+                </div>
+                <span class="product-upload-badge">JPG, PNG, WEBP</span>
+              </div>
+            </label>
+
+            <label class="form-field form-field-compact">
+              <span>Price</span>
+              <input type="text" id="productPrice" placeholder="Ex: 12999">
+            </label>
+
+            <label class="form-field form-field-compact">
+              <span>Size</span>
+              <input type="text" id="productSize" placeholder="Ex: M, XL, 42, 256GB">
+            </label>
+
+            <label class="form-field form-field-wide">
+              <span>Affiliate Link</span>
+              <input type="text" id="productLink" placeholder="Paste the product or affiliate link">
+            </label>
+
+            <label class="form-field form-field-full">
+              <span>Star Rating</span>
+              <input type="hidden" id="productRating" value="0">
+              <div class="star-rating-field" id="productRatingField" data-value="0">
+                <div class="star-rating-buttons">
+                  <button type="button" class="star-rating-btn" onclick="setProductRating(1)">&#9733;</button>
+                  <button type="button" class="star-rating-btn" onclick="setProductRating(2)">&#9733;</button>
+                  <button type="button" class="star-rating-btn" onclick="setProductRating(3)">&#9733;</button>
+                  <button type="button" class="star-rating-btn" onclick="setProductRating(4)">&#9733;</button>
+                  <button type="button" class="star-rating-btn" onclick="setProductRating(5)">&#9733;</button>
+                </div>
+                <span class="star-rating-label" id="productRatingLabel">No rating yet</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button onclick="addProduct()">Add Product</button>
+          </div>
+        </div>
+
+        <div class="editor-card editor-preview-card">
+          <div class="panel-label">Live Preview</div>
+
+          <div class="image-preview-panel" id="productPreviewPanel">
+            <div class="image-preview-hint">
+              <p>Paste an image URL or choose an image to preview the product photo</p>
+              <span>The preview updates when you type or upload</span>
+            </div>
+            <img id="productPreview" class="preview" alt="Product preview">
+          </div>
+
+          <div class="preview-notes">
+            <span class="note-chip">Instant preview</span>
+            <span class="note-chip">Image URL or upload</span>
+            <span class="note-chip">Upload overrides URL</span>
+            <span class="note-chip">Clears on tab switch</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========= PRODUCT LIST ========= -->
+    <div id="products" class="section hidden">
+      <div class="section-head">
+        <div>
+          <h1>All Products</h1>
+          <p>Manage your catalog, review pricing, and remove outdated items.</p>
+        </div>
+      </div>
+      <div id="productList" class="product-list"></div>
+    </div>
+
+    <div id="adminCategories" class="section hidden">
+      <div class="section-head">
+        <div>
+          <h1>All Categories</h1>
+          <p>Review storefront categories and remove outdated sections.</p>
+        </div>
+      </div>
+      <div id="categoryList" class="product-list"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<div id="productEditModal" class="modal-backdrop hidden" onclick="closeProductEditModal(event)">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="productEditTitle" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h2 id="productEditTitle">Edit Product</h2>
+        <p>Update the product name and price without leaving the product list.</p>
+      </div>
+      <button class="icon-close-btn" type="button" onclick="closeProductEditModal()">Close</button>
+    </div>
+
+    <div class="modal-form">
+      <label class="form-field form-field-full">
+        <span>Product Name</span>
+        <input type="text" id="editProductName" placeholder="Enter product name">
+      </label>
+
+      <label class="form-field form-field-full">
+        <span>Price</span>
+        <input type="text" id="editProductPrice" placeholder="Enter product price">
+      </label>
+
+      <label class="form-field form-field-full">
+        <span>Size</span>
+        <input type="text" id="editProductSize" placeholder="Enter product size">
+      </label>
+
+      <label class="form-field form-field-full">
+        <span>Star Rating</span>
+        <input type="hidden" id="editProductRating" value="0">
+        <div class="star-rating-field star-rating-field-compact" id="editProductRatingField" data-value="0">
+          <div class="star-rating-buttons">
+            <button type="button" class="star-rating-btn" onclick="setEditProductRating(1)">&#9733;</button>
+            <button type="button" class="star-rating-btn" onclick="setEditProductRating(2)">&#9733;</button>
+            <button type="button" class="star-rating-btn" onclick="setEditProductRating(3)">&#9733;</button>
+            <button type="button" class="star-rating-btn" onclick="setEditProductRating(4)">&#9733;</button>
+            <button type="button" class="star-rating-btn" onclick="setEditProductRating(5)">&#9733;</button>
+          </div>
+          <span class="star-rating-label" id="editProductRatingLabel">No rating yet</span>
+        </div>
+      </label>
+    </div>
+
+    <div class="action-row modal-actions">
+      <button class="secondary-btn" type="button" onclick="closeProductEditModal()">Cancel</button>
+      <button type="button" onclick="saveProductEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function loadAdminScript() {
+    const script = document.createElement("script");
+    script.src = `admin.js?dev=${window.__docmakerAdminAssetStamp || Date.now()}`;
+    document.body.appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
